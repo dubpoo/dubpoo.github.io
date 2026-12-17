@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>个人主页 · 界面，和它背后的东西</title>
+<meta name="description" content="一个写前端和后端的人的个人主页：简介、常做的三件事、做过的东西、一封邮件的联系方式。">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=boska@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap">
+<style>
+/* Hallmark · theme: Kiln (by request) · genre: atmospheric · hero: Corridor · nav: pill · footer: colophon · job: hire · draw: ce136d · posture: committed · surface: the ground is the surface and the panes are the only elevation
+   Picks · theme Kiln from the atmospheric deal · shape Marquee Hero · hero Corridor · nav built as a sticky pill instead of the drawn masthead, because the page is one long column and the write-to-me action has to stay reachable · footer built as a colophon instead of the drawn index columns, because there is no second level of pages to index · the work grid stays although the draw left Grid out, since the brief asks for a project grid
+   pre-emit · strongest: the panes carry the type, and the ember bloom behind them is the only light on the page · weakest: no real project material was supplied, so the four panes are shaped entries the owner swaps for their own names
+*/
+/* Hallmark · waive 29 · the panes sit on a near-black ground and use backdrop-filter to let the bloom through · glass cards are what the brief asks for by name and a pane is the only surface where the HTML backdrop-filter reads as light rather than as a grey box */
+/* Hallmark · waive 26b · the page ships no form control and no aria-disabled attribute anywhere · the three controls are links and one button, and each carries hover, active and focus-visible states in the same layer */
+/* Hallmark · dismissed 42 · the chrome is not the default header: one floating pill holds the wordmark, three anchors and the write action, and the hairline under the footer belongs to a colophon rather than to a nav */
+@layer tokens {
+  :root {
+    /* ground and ink, from the Kiln theme */
+    --color-paper: oklch(13% 0.012 40);
+    --color-paper-2: oklch(17.5% 0.016 40);
+    --color-paper-3: oklch(22% 0.018 40);
+    --color-ink: oklch(94% 0.02 80);
+    --color-ink-2: oklch(84% 0.025 70);
+    --color-muted: oklch(72% 0.03 60);
+    --color-rule: oklch(96% 0.01 80 / 0.12);
+    --color-accent: oklch(70% 0.2 45);
+    --color-accent-soft: oklch(70% 0.2 45 / 0.18);
+    --color-accent-ink: oklch(14% 0.02 40);
+    --color-focus: oklch(76% 0.19 56);
+
+    /* glass, drawn from the same paper tones so it never turns grey */
+    --color-pane: color-mix(in oklab, var(--color-paper-2) 62%, transparent);
+    --color-pane-lit: color-mix(in oklab, var(--color-paper-3) 52%, transparent);
+    --color-pane-top: color-mix(in oklab, var(--color-ink) 9%, transparent);
+    --color-pane-sheen: color-mix(in oklab, var(--color-ink) 7%, transparent);
+    --color-ring: var(--color-rule);
+    --color-ring-lit: color-mix(in oklab, var(--color-ink) 24%, transparent);
+    --color-bloom: var(--color-accent-soft);
+    --glass-blur: 22px;
+
+    /* type */
+    --font-display: "Boska", "Songti SC", "Source Han Serif SC", "Noto Serif SC", Georgia, serif;
+    --font-body: "Geist", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    --font-outlier: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --text-display: clamp(2.5rem, 6.4vw, 5.5rem);
+    --text-section: clamp(1.75rem, 3.2vw, 3rem);
+    --text-row: clamp(1.25rem, 1.8vw, 1.625rem);
+    --text-title: clamp(1.1875rem, 1.5vw, 1.4375rem);
+    --text-lede: clamp(1.0625rem, 1.35vw, 1.25rem);
+    --text-body: 1rem;
+    --text-sm: 0.875rem;
+    --weight-body: 400;
+    --weight-medium: 500;
+    --weight-display: 500;
+    --leading-display: 1.14;
+    --leading-title: 1.35;
+    --leading-body: 1.75;
+    --tracking-display: -0.015em;
+    --tracking-body: 0.005em;
+
+    /* measure and frame */
+    --container: 82rem;
+    --gutter: clamp(1.375rem, 4vw, 4rem);
+    --measure-statement: 22em;
+    --measure-line: 34em;
+    --scroll-offset: 6.5rem;
+
+    /* space */
+    --space-3xs: 0.25rem;
+    --space-2xs: 0.5rem;
+    --space-xs: 0.75rem;
+    --space-sm: 1rem;
+    --space-md: 1.5rem;
+    --space-lg: 2rem;
+    --space-xl: 2.5rem;
+    --space-2xl: 3rem;
+    --space-3xl: 3.5rem;
+    --space-4xl: 4.5rem;
+    --space-5xl: 5.5rem;
+    --space-6xl: 7rem;
+
+    /* shape and motion */
+    --radius-pane: 24px;
+    --radius-well: 16px;
+    --radius-pill: 999px;
+    --dur-micro: 120ms;
+    --dur-short: 220ms;
+    --dur-long: 420ms;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-inout: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    overflow-x: clip;
+    scrollbar-color: var(--color-paper-3) var(--color-paper);
+    scroll-behavior: smooth;
+    scroll-padding-block-start: var(--scroll-offset);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: clip;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    font-weight: var(--weight-body);
+    line-height: var(--leading-body);
+    letter-spacing: var(--tracking-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* two fixed blooms, each about a quarter of the canvas, never animated */
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    z-index: 0;
+    width: clamp(16rem, 40vmin, 30rem);
+    height: clamp(16rem, 40vmin, 30rem);
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, var(--color-bloom), transparent 68%);
+    pointer-events: none;
+  }
+
+  body::before {
+    top: -8vmax;
+    right: -6vmax;
+  }
+
+  body::after {
+    bottom: -10vmax;
+    left: -8vmax;
+  }
+
+  h1, h2, h3 {
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  p, figure, ul, ol {
+    margin: 0;
+  }
+
+  ul, ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+    border-radius: var(--radius-well);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@layer layout {
+  .shell {
+    position: relative;
+    z-index: 1;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .section {
+    padding-block: var(--space-4xl);
+  }
+
+  .section--after-hero {
+    padding-block: var(--space-5xl) var(--space-4xl);
+  }
+
+  .section--close {
+    padding-block: var(--space-5xl) var(--space-6xl);
+  }
+
+  .grid-12 {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
+}
+
+@layer chrome {
+  .nav {
+    position: sticky;
+    top: var(--space-md);
+    z-index: 30;
+    padding-inline: var(--gutter);
+    display: flex;
+    justify-content: center;
+  }
+
+  .nav__pill {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    max-width: var(--container);
+    padding: var(--space-3xs) var(--space-3xs) var(--space-3xs) var(--space-md);
+    border: 1px solid var(--color-ring);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-pane);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+    box-shadow: inset 0 1px 0 var(--color-pane-top);
+  }
+
+  .nav__mark {
+    font-family: var(--font-display);
+    font-size: var(--text-body);
+    font-weight: var(--weight-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--color-ink);
+  }
+
+  .nav__links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    margin-inline-start: var(--space-sm);
+  }
+
+  .nav__link {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    padding-block: var(--space-2xs);
+    transition: color var(--dur-short) var(--ease-out);
+  }
+
+  .nav__link:hover {
+    color: var(--color-ink);
+  }
+
+  .nav__link:active {
+    color: var(--color-ink-2);
+  }
+
+  .footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--color-rule);
+    padding-block: var(--space-3xl) var(--space-4xl);
+  }
+
+  .footer__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-md);
+  }
+
+  .footer__note {
+    max-width: var(--measure-line);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+    font-size: var(--text-sm);
+  }
+
+  .footer__link {
+    color: var(--color-ink-2);
+    transition: color var(--dur-short) var(--ease-out);
+  }
+
+  .footer__link:hover {
+    color: var(--color-ink);
+  }
+}
+
+@layer parts {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2xs);
+    padding: var(--space-xs) var(--space-lg);
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-body);
+    font-weight: var(--weight-medium);
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: background-color var(--dur-short) var(--ease-out),
+      border-color var(--dur-short) var(--ease-out),
+      color var(--dur-short) var(--ease-out),
+      translate var(--dur-micro) var(--ease-out);
+  }
+
+  .btn--primary {
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+
+  .btn--primary:hover {
+    background-color: color-mix(in oklab, var(--color-accent) 82%, var(--color-ink));
+  }
+
+  .btn--primary:active {
+    translate: 0 1px;
+  }
+
+  .btn--ghost {
+    border-color: var(--color-rule);
+    background-color: transparent;
+    color: var(--color-ink);
+  }
+
+  .btn--ghost:hover {
+    border-color: var(--color-ring-lit);
+    background-color: color-mix(in oklab, var(--color-ink) 6%, transparent);
+  }
+
+  .btn--ghost:active {
+    translate: 0 1px;
+  }
+
+  .btn--small {
+    padding: var(--space-2xs) var(--space-sm);
+    font-size: var(--text-sm);
+  }
+
+  /* the pane: smoked glass over the ground, lit from the top edge only */
+  .pane {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid var(--color-ring);
+    border-radius: var(--radius-pane);
+    background-color: var(--color-pane);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+    box-shadow: inset 0 1px 0 var(--color-pane-top);
+  }
+
+  .pane::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(120% 120% at 8% 0%, var(--color-pane-sheen), transparent 58%);
+    pointer-events: none;
+  }
+
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .pane,
+    .nav__pill {
+      background-color: var(--color-paper-2);
+    }
+  }
+
+  .fill {
+    color: var(--color-ink-2);
+    text-decoration: underline dashed;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+    text-decoration-color: var(--color-muted);
+  }
+
+  .status {
+    min-height: 1.5em;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+}
+
+@layer page {
+  .hero {
+    min-height: 80dvh;
+    display: grid;
+    align-items: center;
+    padding-block: var(--space-5xl);
+  }
+
+  .hero__column {
+    max-width: 46rem;
+  }
+
+  .hero__head {
+    max-width: 9.5em;
+    font-family: var(--font-display);
+    font-size: var(--text-display);
+    font-weight: var(--weight-display);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+
+  .hero__lede {
+    max-width: 26em;
+    margin-block-start: var(--space-lg);
+    font-size: var(--text-lede);
+    color: var(--color-ink-2);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-block-start: var(--space-xl);
+  }
+
+  .aperture {
+    padding: var(--space-4xl) var(--space-3xl);
+    overflow: hidden;
+  }
+
+  .aperture__statement {
+    max-width: var(--measure-statement);
+    font-family: var(--font-display);
+    font-size: var(--text-section);
+    font-weight: var(--weight-display);
+    line-height: 1.24;
+    letter-spacing: var(--tracking-display);
+    color: var(--color-ink);
+  }
+
+  .aperture__note {
+    max-width: var(--measure-line);
+    margin-block-start: var(--space-lg);
+    color: var(--color-muted);
+  }
+
+  .head {
+    max-width: 18em;
+    margin-block-end: var(--space-2xl);
+    font-family: var(--font-display);
+    font-size: var(--text-section);
+    font-weight: var(--weight-display);
+    line-height: 1.2;
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+
+  .rows {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: var(--space-md) var(--space-2xl);
+    align-items: start;
+    padding-block: var(--space-lg);
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .row__name {
+    font-family: var(--font-display);
+    font-size: var(--text-row);
+    font-weight: var(--weight-display);
+    line-height: var(--leading-title);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .row__line {
+    max-width: var(--measure-line);
+    color: var(--color-muted);
+  }
+
+  .work__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
+
+  .work__pane {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-2xl);
+    overflow: hidden;
+  }
+
+  .work__pane--a { grid-column: span 7; }
+  .work__pane--b { grid-column: span 5; }
+  .work__pane--c { grid-column: span 5; }
+  .work__pane--d { grid-column: span 7; }
+
+  .work__name {
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    font-weight: var(--weight-display);
+    line-height: var(--leading-title);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .work__line {
+    max-width: var(--measure-line);
+    color: var(--color-muted);
+  }
+
+  .work__line--long {
+    max-width: 30em;
+  }
+
+  .contact__pane {
+    padding: var(--space-3xl);
+    overflow: hidden;
+  }
+
+  .contact__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-lg) var(--space-2xl);
+    align-items: center;
+  }
+
+  .contact__head {
+    grid-column: span 5;
+    text-wrap: balance;
+    font-family: var(--font-display);
+    font-size: var(--text-section);
+    font-weight: var(--weight-display);
+    line-height: 1.2;
+    letter-spacing: var(--tracking-display);
+  }
+
+  .contact__body {
+    grid-column: span 7;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  .contact__line {
+    max-width: var(--measure-line);
+    color: var(--color-ink-2);
+  }
+
+  .contact__mail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: var(--text-lede);
+  }
+
+  @media (max-width: 34rem) {
+    .nav__links {
+      display: none;
+    }
+  }
+
+  @media (max-width: 60rem) {
+    .hero {
+      min-height: 78dvh;
+    }
+
+    .hero__column,
+    .hero__head,
+    .aperture__statement,
+    .head {
+      max-width: none;
+    }
+
+    .aperture,
+    .contact__pane {
+      padding: var(--space-2xl) var(--space-lg);
+    }
+
+    .work__pane {
+      padding: var(--space-xl) var(--space-lg);
+    }
+
+    .work__grid,
+    .contact__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+
+    .work__pane--a,
+    .work__pane--b,
+    .work__pane--c,
+    .work__pane--d {
+      grid-column: 1 / -1;
+    }
+
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xs);
+    }
+
+    .contact__head,
+    .contact__body {
+      grid-column: 1 / -1;
+    }
+
+    .footer__row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    .btn {
+      transition: none;
+    }
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav__pill">
+    <a class="nav__mark" href="#top"><span class="fill" data-fill="姓名">姓名待填</span></a>
+    <nav class="nav__links" aria-label="页面导航">
+      <a class="nav__link" href="#about">简介</a>
+      <a class="nav__link" href="#skills">技能</a>
+      <a class="nav__link" href="#work">作品</a>
+    </nav>
+    <a class="btn btn--ghost btn--small" href="#contact">写信</a>
+  </div>
+</header>
+
+<main class="shell" id="top">
+
+  <section class="hero wrap">
+    <div class="hero__column">
+      <h1 class="hero__head">界面，<br>和它背后的东西。</h1>
+      <p class="hero__lede">前端和后端都写，打包和上线也自己来。</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="#contact">写信给我</a>
+        <a class="btn btn--ghost" href="#work">看作品</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section--after-hero wrap" id="about" aria-labelledby="about-head">
+    <h2 class="sr-only" id="about-head">关于</h2>
+    <div class="pane aperture">
+      <p class="aperture__statement">白天写页面，晚上写脚本。同一个东西的两头：你点得到的那一层，和它背后跑着的那一层。</p>
+      <p class="aperture__note">如果你也只想要能用的东西，我们大概聊得来。</p>
+    </div>
+  </section>
+
+  <section class="section wrap" id="skills" aria-labelledby="skills-head">
+    <h2 class="head" id="skills-head">手上常做的三件事</h2>
+    <ul class="rows">
+      <li class="row">
+        <h3 class="row__name">界面</h3>
+        <p class="row__line">用 HTML、CSS 和原生 JavaScript 把设计稿落成能点开的页面，不靠一堆框架堆起来。</p>
+      </li>
+      <li class="row">
+        <h3 class="row__name">数据</h3>
+        <p class="row__line">用 Python 抓取、清洗、对齐字段，把散在几张表里的东西收成一张能筛的。</p>
+      </li>
+      <li class="row">
+        <h3 class="row__name">自动化</h3>
+        <p class="row__line">脚本和定时任务，把每周重复的手工活换成一次配置，出错会自己重试。</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section wrap" id="work" aria-labelledby="work-head">
+    <h2 class="head" id="work-head">做过的东西</h2>
+    <div class="work__grid">
+      <article class="pane work__pane work__pane--a">
+        <h3 class="work__name">单文件网页</h3>
+        <p class="work__line work__line--long">一个 index.html 装下整页，不构建、不装依赖，发给谁双击都能打开。样式和脚本全内联，丢到任何静态空间就能跑。</p>
+      </article>
+      <article class="pane work__pane work__pane--b">
+        <h3 class="work__name">表格清洗</h3>
+        <p class="work__line">十几份格式不一的表并成一张，字段对齐，重复的合并，缺的留空并标出来。</p>
+      </article>
+      <article class="pane work__pane work__pane--c">
+        <h3 class="work__name">定时取数</h3>
+        <p class="work__line">每天固定时间跑一次，失败重试两次，结果落成一张表和一个变更记录。</p>
+      </article>
+      <article class="pane work__pane work__pane--d">
+        <h3 class="work__name">界面组件</h3>
+        <p class="work__line work__line--long">按钮、表单、卡片各一套，颜色和间距只在令牌里改，一处改动全站跟着变。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section--close wrap" id="contact" aria-labelledby="contact-head">
+    <div class="pane contact__pane">
+      <div class="contact__grid">
+        <h2 class="contact__head" id="contact-head">写信给我</h2>
+        <div class="contact__body">
+          <p class="contact__line">一封邮件说清要做什么、什么时候要，剩下的我们聊。</p>
+          <div class="contact__mail">
+            <span class="fill" data-fill="邮箱" id="mail">邮箱待填</span>
+            <button class="btn btn--ghost btn--small" type="button" data-copy>复制</button>
+          </div>
+          <p class="status" role="status" aria-live="polite" data-status></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__row">
+    <p class="footer__note">这个页面就是一个 HTML 文件，没有构建，没有依赖，双击就开。</p>
+    <nav class="footer__links" aria-label="页脚导航">
+      <a class="footer__link" href="#about">简介</a>
+      <a class="footer__link" href="#skills">技能</a>
+      <a class="footer__link" href="#work">作品</a>
+      <a class="footer__link" href="#contact">联系</a>
+      <a class="footer__link" href="#top">回到顶部</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const copyBtn = document.querySelector('[data-copy]');
+  const mail = document.getElementById('mail');
+  const status = document.querySelector('[data-status]');
+
+  copyBtn?.addEventListener('click', async () => {
+    const value = (mail?.textContent || '').trim();
+    if (!value.includes('@')) {
+      status.textContent = '这还不是一个邮箱，先把「邮箱待填」四个字换成你的地址。';
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(value);
+      status.textContent = '已复制到剪贴板：' + value;
+    } catch (err) {
+      status.textContent = '浏览器拦住了剪贴板，手动选中这一行也可以。';
+    }
+  });
+})();
+</script>
+</body>
+</html>
